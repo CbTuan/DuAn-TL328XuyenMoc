@@ -41,10 +41,11 @@
   #khung.layLink { cursor: crosshair; }
   #trang { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.35); }
   #trang img { display: block; user-select: none; -webkit-user-drag: none; }
-  .hop { position: absolute; border: 3px solid var(--do); background: rgba(224,32,27,.08); pointer-events: none; }
-  #hopDanh.nhay { animation: nhay 1s ease-in-out 3; }
-  @keyframes nhay { 50% { background: rgba(224,32,27,.35); } }
-  #hopChon { border-style: dashed; border-color: var(--nhan); background: rgba(11,92,173,.1); }
+  /* vien manh ve ra NGOAI mep khung (outline) de khong de len so lieu ban ve; nen trong suot */
+  .hop { position: absolute; outline: 1.5px solid var(--do); outline-offset: 0; background: transparent; pointer-events: none; }
+  #hopDanh.nhay { animation: nhay 0.9s ease-in-out 2; }
+  @keyframes nhay { 50% { background: rgba(224,32,27,.10); } }
+  #hopChon { outline-style: dashed; outline-color: var(--nhan); background: rgba(11,92,173,.06); }
   #dangTai { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: rgba(0,0,0,.7); color: #fff; padding: 4px 12px; border-radius: 12px; display: none; }
   #bangLink { position: absolute; right: 12px; bottom: 12px; width: min(560px, calc(100% - 24px)); background: #fff; border-radius: 10px; box-shadow: 0 6px 28px rgba(0,0,0,.35); padding: 12px; display: none; }
   #bangLink h3 { margin: 0 0 8px; font-size: 14px; }
@@ -138,9 +139,10 @@ function tapTheoMa(ma) { return S.duAn.tap.find(t => t.ma === ma); }
 // ---------------------------------------------------------------- xem, phong to
 function apDung() {
   $("trang").style.transform = `translate(${S.dx}px,${S.dy}px) scale(${S.tiLe})`;
-  const vien = Math.max(2, 3 / S.tiLe);
-  $("hopDanh").style.borderWidth = vien + "px";
-  $("hopChon").style.borderWidth = vien + "px";
+  // do day vien tinh theo pixel man hinh (1,5 px) o moi muc phong
+  const vien = 1.5 / S.tiLe;
+  $("hopDanh").style.outlineWidth = vien + "px";
+  $("hopChon").style.outlineWidth = vien + "px";
 }
 function kichThuocKhung() { const r = $("khung").getBoundingClientRect(); return { W: r.width, H: r.height, L: r.left, T: r.top }; }
 function vuaTrang() {
