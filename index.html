@@ -42,10 +42,17 @@
   #trang { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.35); }
   #trang img { display: block; user-select: none; -webkit-user-drag: none; }
   /* vien manh ve ra NGOAI mep khung (outline) de khong de len so lieu ban ve; nen trong suot */
-  .hop { position: absolute; outline: 1.5px solid var(--do); outline-offset: 0; background: transparent; pointer-events: none; }
+  /* khung "kien bo": net dut chay lien tuc, goc bo tron, ve ngoai mep khung, nen trong suot (khong che so lieu).
+     Kich thuoc net tinh theo pixel man hinh trong veVien() (chia ti le phong). */
+  .hop { position: absolute; background: transparent; pointer-events: none; border-radius: 4px; }
+  .hop svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+  .hop rect { fill: none; }
+  .hop .nen { display: none; }
+  .hop .net { stroke: var(--do); animation: kienBo .7s linear infinite; }
+  #hopChon .net { stroke: var(--nhan); }
+  @keyframes kienBo { to { stroke-dashoffset: calc(var(--p) * -1px); } }
   #hopDanh.nhay { animation: nhay 0.9s ease-in-out 2; }
   @keyframes nhay { 50% { background: rgba(224,32,27,.10); } }
-  #hopChon { outline-style: dashed; outline-color: var(--nhan); background: rgba(11,92,173,.06); }
   #dangTai { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: rgba(0,0,0,.7); color: #fff; padding: 4px 12px; border-radius: 12px; display: none; }
   #bangLink { position: absolute; right: 12px; bottom: 12px; width: min(560px, calc(100% - 24px)); background: #fff; border-radius: 10px; box-shadow: 0 6px 28px rgba(0,0,0,.35); padding: 12px; display: none; }
   #bangLink h3 { margin: 0 0 8px; font-size: 14px; }
@@ -94,7 +101,7 @@
     <div id="danhSach"></div>
   </aside>
   <div id="khung">
-    <div id="trang"><img id="anh" alt=""><div id="hopDanh" class="hop" hidden></div><div id="hopChon" class="hop" hidden></div></div>
+    <div id="trang"><img id="anh" alt=""><div id="hopDanh" class="hop" hidden><svg><rect class="nen"/><rect class="net"/></svg></div><div id="hopChon" class="hop" hidden><svg><rect class="nen"/><rect class="net"/></svg></div></div>
     <div id="dangTai">Đang tải...</div>
     <div id="huongDan">Lăn chuột: phóng to / thu nhỏ · Kéo: di chuyển · Kích đúp: phóng to · Page Up / Page Down: đổi trang</div>
     <div id="bangLink">
@@ -139,10 +146,21 @@ function tapTheoMa(ma) { return S.duAn.tap.find(t => t.ma === ma); }
 // ---------------------------------------------------------------- xem, phong to
 function apDung() {
   $("trang").style.transform = `translate(${S.dx}px,${S.dy}px) scale(${S.tiLe})`;
-  // do day vien tinh theo pixel man hinh (1,5 px) o moi muc phong
-  const vien = 1.5 / S.tiLe;
-  $("hopDanh").style.outlineWidth = vien + "px";
-  $("hopChon").style.outlineWidth = vien + "px";
+  veVien($("hopDanh")); veVien($("hopChon"));
+}
+// Ve vien khung theo pixel man hinh: day 1,5 px, net 6 / ho 4 px, bo goc 6 px, cach mep khung 3 px ra ngoai
+// (khong lot nen trang: chu sat mep van hien qua khe giua cac net)
+function veVien(el) {
+  if (el.hidden) return;
+  const k = 1 / S.tiLe, d = 1.5 * k, g = 3 * k, w = el.offsetWidth, h = el.offsetHeight;
+  el.style.setProperty("--p", 10 * k);
+  el.querySelectorAll("rect").forEach(r => {
+    r.setAttribute("x", -g - d / 2); r.setAttribute("y", -g - d / 2);
+    r.setAttribute("width", w + 2 * g + d); r.setAttribute("height", h + 2 * g + d);
+    r.setAttribute("rx", 6 * k); r.setAttribute("ry", 6 * k);
+    r.style.strokeWidth = d;
+    if (r.classList.contains("net")) r.style.strokeDasharray = `${6 * k} ${4 * k}`;
+  });
 }
 function kichThuocKhung() { const r = $("khung").getBoundingClientRect(); return { W: r.width, H: r.height, L: r.left, T: r.top }; }
 function vuaTrang() {
@@ -167,6 +185,7 @@ function datHop(el, h) {
   el.hidden = false;
   el.style.left = h.x * 100 + "%"; el.style.top = h.y * 100 + "%";
   el.style.width = h.w * 100 + "%"; el.style.height = h.h * 100 + "%";
+  veVien(el);
 }
 
 // ---------------------------------------------------------------- mo trang
